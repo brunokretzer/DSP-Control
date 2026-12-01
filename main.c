@@ -11,7 +11,7 @@
 
 double t = 0;
 int k = 0;
-int i;
+int i = 0;
 float duty = 0.5;
 
 //#define AO2 0.922399998
@@ -23,7 +23,7 @@ float duty = 0.5;
 
 
 
-// ----------------------------------------- Ganhos de convers„o ----------------------------------------- //
+// ----------------------------------------- Ganhos de convers√£o ----------------------------------------- //
 
 #define Qadc __divf32(3, 4095)
 #define Qvi __divf32(200, 3)
@@ -41,7 +41,7 @@ int TBPRD;
 #define Tref __divf32(1,Fref)
 #define Wref 2*M_PI*Fref
 #define Vref_pico __sqrt(2)*220
-#define m 0.82 //coeficiente de modulaÁ„o // o deadband do switch tira 4.9% do coeficiente de modulaÁ„o pra 6k (8.16us)
+#define m 0.82 //coeficiente de modula√ß√£o // o deadband do switch tira 4.9% do coeficiente de modula√ß√£o pra 6k (8.16us)
 #define fc_filtro_AC 600.0
 #define fc_filtro_DC 60.0
 
@@ -52,11 +52,11 @@ bool aquisicao;
 float va, vb, vb_bits, vc, vc_bits, ia, ib, ib_bits, ic, ic_bits, ila, ilb, ilc, vdc, idc;
 // Sinais Filtrados (_f)
 float va_f, vb_f, vc_f, ia_f, ib_f, ic_f, ila_f, ilb_f, ilc_f, vdc_f, idc_f;
-// HistÛrico de Filtragem (_f_old como vetores)
+// Hist√≥rico de Filtragem (_f_old como vetores)
 float va_f_old[1], vb_f_old[1], vc_f_old[1], ia_f_old[1], ib_f_old[1], ic_f_old[1];
 float ila_f_old[1], ilb_f_old[1], ilc_f_old[1], vdc_f_old[1], idc_f_old[1];
 
-// Buffers de Tens„o AC (100 amostras cada)
+// Buffers de Tens√£o AC (100 amostras cada)
 float plot_v_a[100], plot_v_b[100], plot_v_c[100], plot_v_a_f[100], plot_v_b_f[100], plot_v_c_f[100];
 
 // Buffers de Corrente AC - i_l (100 amostras cada)
@@ -65,19 +65,19 @@ float plot_il_a[100], plot_il_b[100], plot_il_c[100], plot_il_a_f[100], plot_il_
 // Buffers de Corrente AC - i (100 amostras cada)
 float plot_i_a[100], plot_i_b[100], plot_i_c[100], plot_i_a_f[100], plot_i_b_f[100], plot_i_c_f[100];
 
-// Buffers de Vari·veis DC (100 amostras cada)
+// Buffers de Vari√°veis DC (100 amostras cada)
 float plot_v_dc[100], plot_i_dc[100], plot_v_dc_f[100], plot_i_dc_f[100];
 
-// --- Vari·veis de MÈdia (11 sinais filtrados) ---
+// --- Vari√°veis de M√©dia (11 sinais filtrados) ---
 float mean_v_a, mean_v_b, mean_v_c;
 float mean_il_a, mean_il_b, mean_il_c;
 float mean_i_a, mean_i_b, mean_i_c;
 float mean_v_dc, mean_i_dc;
 
-// Vari·vel auxiliar para o laÁo de soma
+// Vari√°vel auxiliar para o la√ßo de soma
 int i_mean;
 
-// Inicio - Trecho codigo 1 - MÈdia da mÈdia
+// Inicio - Trecho codigo 1 - M√©dia da m√©dia
 
 #define CAL_BLOCOS 120U
 
@@ -97,7 +97,7 @@ volatile float zero_cal[CAL_CANAIS] = {0.0f};
 static unsigned int blocos_cal = 0U;
 static float soma_cal[CAL_CANAIS];
 
-// Fim - Trecho codigo 1 - MÈdia da mÈdia
+// Fim - Trecho codigo 1 - M√©dia da m√©dia
 
 
 float alpha_f;
@@ -113,13 +113,13 @@ __interrupt void isr_adc(void);                     // Declare ADC interrupt
 void desativa_PWM() {
     EALLOW; // Habilita escrita em registradores protegidos
 
-    // --- SequÍncia de RESET (Baixar para 0V) ---
+    // --- Sequ√™ncia de RESET (Baixar para 0V) ---
 
     // GPIO 0
-    GpioCtrlRegs.GPADIR.bit.GPIO0 = 1;   // Configura como SaÌda
-    GpioDataRegs.GPADAT.bit.GPIO0 = 0;   // Manda zero pra saÌda
+    GpioCtrlRegs.GPADIR.bit.GPIO0 = 1;   // Configura como Sa√≠da
+    GpioDataRegs.GPADAT.bit.GPIO0 = 0;   // Manda zero pra sa√≠da
     GpioCtrlRegs.GPAMUX1.bit.GPIO0 = 0;  // Configura como GPIO
-    GpioDataRegs.GPADAT.bit.GPIO0 = 0;   // Manda zero pra saÌda
+    GpioDataRegs.GPADAT.bit.GPIO0 = 0;   // Manda zero pra sa√≠da
 
     // GPIO 1
     GpioCtrlRegs.GPADIR.bit.GPIO1 = 1;
@@ -242,7 +242,7 @@ __interrupt void isr_adc(void){
 //    ilb = ((float) AdccResultRegs.ADCRESULT2) * Qadc * Qvi + offset_corrente +0.6-1.8; //pin 24 ADCINC3
 //    ilc = ((float) AdccResultRegs.ADCRESULT3) * Qadc * Qvi + offset_corrente +5.1-1.6; //pin 64 ADCINC5
 
-    // --- TENS’ES AC ---
+    // --- TENS√ïES AC ---
     va = ((float)AdcbResultRegs.ADCRESULT1) * Qadc * Qvv
          + offset_tensao
          - (zero_cal_pronto != 0U ? zero_cal[CAL_VA] : 0.0f);
@@ -264,7 +264,7 @@ __interrupt void isr_adc(void){
     vc_f = (alpha_f * vc + (1 - alpha_f) * vc_f_old[0]);
     vc_f_old[0] = vc_f;
 
-    // --- CORRENTES AC (SaÌda) ---
+    // --- CORRENTES AC (Sa√≠da) ---
     ia = ((float)AdcaResultRegs.ADCRESULT0) * Qadc * Qvi
          + offset_corrente
          - (zero_cal_pronto != 0U ? zero_cal[CAL_IA] : 0.0f);
@@ -303,7 +303,7 @@ __interrupt void isr_adc(void){
     ilc_f = (alpha_f * ilc + (1 - alpha_f) * ilc_f_old[0]);
     ilc_f_old[0] = ilc_f;
 
-    // --- VARI¡VEIS DC ---
+    // --- VARI√ÅVEIS DC ---
     idc = ((float)AdcaResultRegs.ADCRESULT2) * Qadc * Qvi
           + offset_corrente
           - (zero_cal_pronto != 0U ? zero_cal[CAL_IDC] : 0.0f);
@@ -316,7 +316,7 @@ __interrupt void isr_adc(void){
     vdc_f = (alpha_f * vdc + (1 - alpha_f) * vdc_f_old[0]);
     vdc_f_old[0] = vdc_f;
 
-    // --- ATRIBUI«√O PARA PLOTS (Õndice k) ---
+    // --- ATRIBUI√á√ÉO PARA PLOTS (√çndice k) ---
     plot_v_a[k] = va; plot_v_b[k] = vb; plot_v_c[k] = vc;
     plot_v_a_f[k] = va_f; plot_v_b_f[k] = vb_f; plot_v_c_f[k] = vc_f;
 
@@ -335,7 +335,7 @@ __interrupt void isr_adc(void){
     mean_i_a = 0; mean_i_b = 0; mean_i_c = 0;
     mean_v_dc = 0; mean_i_dc = 0;
 
-    // SomatÛrio dos 100 elementos (Baseado nos vetores _f)
+    // Somat√≥rio dos 100 elementos (Baseado nos vetores _f)
     for(i_mean = 0; i_mean < 100; i_mean++) {
         mean_v_a  += plot_v_a_f[i_mean];
         mean_v_b  += plot_v_b_f[i_mean];
@@ -353,19 +353,19 @@ __interrupt void isr_adc(void){
         mean_i_dc += plot_i_dc_f[i_mean];
     }
 
-    // Divis„o pelo n˙mero de amostras (100)
+    // Divis√£o pelo n√∫mero de amostras (100)
     mean_v_a  /= 100.0f; mean_v_b  /= 100.0f; mean_v_c  /= 100.0f;
     mean_il_a /= 100.0f; mean_il_b /= 100.0f; mean_il_c /= 100.0f;
     mean_i_a  /= 100.0f; mean_i_b  /= 100.0f; mean_i_c  /= 100.0f;
     mean_v_dc /= 100.0f; mean_i_dc /= 100.0f;
 
-    //Trecho 2 da mÈdia - inicio
+    //Trecho 2 da m√©dia - inicio
     if (k == 99 && calibra_zero != 0U) {
         unsigned int canal;
 
         if (calibra_zero == 1U) {
             zero_cal_pronto = 0U;  // inserir aqui
-            /* Espera terminar o bloco que j· estava em andamento. */
+            /* Espera terminar o bloco que j√° estava em andamento. */
             for (canal = 0U; canal < CAL_CANAIS; canal++) {
                 soma_cal[canal] = 0.0f;
             }
@@ -395,14 +395,14 @@ __interrupt void isr_adc(void){
             }
         }
     }
-    //Trecho 2 da mÈdia - fim
+    //Trecho 2 da m√©dia - fim
 
     e_GDA = GpioDataRegs.GPADAT.bit.GPIO6;
     e_GDB = GpioDataRegs.GPADAT.bit.GPIO7;
     e_GDC = GpioDataRegs.GPADAT.bit.GPIO8;
     e_acum += e_GDA+e_GDB+e_GDC;
 
-    senoa_norm = m*__sin(Wref*t);  // a È o c da placa (direita)
+    senoa_norm = m*__sin(Wref*t);  // a √© o c da placa (direita)
     senob_norm = m*__sin(Wref*t + __divf32(2.0,3.0)*M_PI);
     senoc_norm = m*__sin(Wref*t - __divf32(2.0,3.0)*M_PI);
 
@@ -465,5 +465,5 @@ __interrupt void isr_adc(void){
 }
 
 
-// OBS primeiro definir a direÁ„o dos GPIOs como 1 (saÌdas). Pelo q vi, quando define o GpioCtrlRegs.GPAMUX1.bit.GPIO0 pra 0 (ativa gpio/desativa pwm), a saÌda vai pra zero automaticamente se antes tiver dado o valor zero pra GpioDataRegs.GPADAT.bit.GPIO0;, mas vale forÁar o valor antes e depois
-// colocar um dbfed ou red em 300 j· reseta!
+// OBS primeiro definir a dire√ß√£o dos GPIOs como 1 (sa√≠das). Pelo q vi, quando define o GpioCtrlRegs.GPAMUX1.bit.GPIO0 pra 0 (ativa gpio/desativa pwm), a sa√≠da vai pra zero automaticamente se antes tiver dado o valor zero pra GpioDataRegs.GPADAT.bit.GPIO0;, mas vale for√ßar o valor antes e depois
+// colocar um dbfed ou red em 300 j√° reseta!
